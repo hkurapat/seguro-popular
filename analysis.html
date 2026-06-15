@@ -91,7 +91,45 @@ ul.task-list li input[type="checkbox"] {
 2 Enrolled     13871</code></pre>
 </div>
 </div>
-<p>Out-of-pocket health spending is a major burden for uninsured households in developing countries and public health insurance programs aim to reduce that burden. Using data from King et al.’s 2009 randomized evaluation of Mexico’s Seguro Popular program with 27,569 households we estimate the average causal effect of enrollment on three-month out-of-pocket health spending. One weakness of this model is that it assumes a linear relationship between enrollment and spending, even though the outcome distribution is heavily right-skewed with extreme outliers that may distort our estimates.</p>
+<div class="cell">
+<div class="cell-output cell-output-stdout">
+<pre><code># A tibble: 2 × 7
+  term              estimate std.error statistic p.value conf.low conf.high
+  &lt;chr&gt;                &lt;dbl&gt;     &lt;dbl&gt;     &lt;dbl&gt;   &lt;dbl&gt;    &lt;dbl&gt;     &lt;dbl&gt;
+1 (Intercept)          794.       15.0     52.9  0           765.     824. 
+2 treatmentEnrolled    -63.2      21.2     -2.98 0.00286    -105.     -21.7</code></pre>
+</div>
+</div>
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Estimates and 95% CIs. Source: King et al.&nbsp;(2009) Seguro Popular rollout via primer.data</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">term</th>
+<th style="text-align: right;">estimate</th>
+<th style="text-align: right;">conf.low</th>
+<th style="text-align: right;">conf.high</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">(Intercept)</td>
+<td style="text-align: right;">794</td>
+<td style="text-align: right;">765</td>
+<td style="text-align: right;">824</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">treatmentEnrolled</td>
+<td style="text-align: right;">-63</td>
+<td style="text-align: right;">-105</td>
+<td style="text-align: right;">-22</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Out-of-pocket health spending is a major burden for uninsured households in developing countries and public health insurance programs aim to reduce that burden. Using data from King et al.’s 2009 randomized evaluation of Mexico’s Seguro Popular program with 27,569 households we estimate the average causal effect of enrollment on three-month out-of-pocket health spending. One concern is that randomization happened at the community level not the household level so within treated communities enrollment was voluntary meaning enrolled and non-enrolled households may differ in unobserved ways our model cannot fully account for. We model three-month out-of-pocket spending as a linear function of treatment status with Not enrolled as the reference category.</p>
 
 </main>
 <!-- /main column -->
