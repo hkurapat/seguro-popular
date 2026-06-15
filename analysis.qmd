@@ -12,6 +12,7 @@ library(tidyverse)
 library(primer.data)
 library(tidymodels)
 library(broom)
+library(marginaleffects)
 ```
 
 ```{r}
@@ -24,42 +25,24 @@ x <- sps |>
 ```
 
 ```{r}
-x |>
-  ggplot(aes(x = treatment, y = t2_health_exp_3m)) +
-  geom_jitter(width = 0.1, alpha = 0.1) +
-  coord_cartesian(ylim = c(0, 5000)) +
-  stat_summary(fun = mean, geom = "point", size = 4, color = "red") +
-  labs(
-    title = "Three-month health spending by treatment status",
-    subtitle = "Red points show group means, capped at 5000 pesos",
-    x = "Treatment",
-    y = "Three-month spending (pesos)",
-    caption = "Source: King et al. 2009 via primer.data::sps"
-  ) +
-  theme_minimal()
-```
-
-```{r}
-x |> count(treatment)
-```
-
-```{r}
 #| cache: true
 fit_sp <- linear_reg(engine = "lm") |>
   fit(t2_health_exp_3m ~ treatment, data = x)
 ```
 
 ```{r}
-tidy(fit_sp, conf.int = TRUE)
+plot_predictions(fit_sp, condition = "treatment", draw = FALSE) |>
+  ggplot(aes(x = treatment, y = estimate)) +
+  geom_pointrange(aes(ymin = conf.low, ymax = conf.high)) +
+  scale_y_continuous(labels = scales::label_dollar(prefix = "$")) +
+  labs(
+    title = "Predicted 3-Month Out-of-Pocket Spending by Enrollment Status",
+    subtitle = "Enrolled households spend about 63 pesos less than not-enrolled",
+    x = "Treatment",
+    y = "Predicted 3-month spending",
+    caption = "Source: King et al. (2009) Seguro Popular rollout via primer.data"
+  ) +
+  theme_minimal()
 ```
 
-```{r}
-tidy(fit_sp, conf.int = TRUE) |>
-  select(term, estimate, conf.low, conf.high) |>
-  knitr::kable(
-    caption = "Estimates and 95% CIs. Source: King et al. (2009) Seguro Popular rollout via primer.data",
-    digits = 0
-  )
-```
-
-Out-of-pocket health spending is a major burden for uninsured households in developing countries and public health insurance programs aim to reduce that burden. Using data from King et al.'s 2009 randomized evaluation of Mexico's Seguro Popular program with 27,569 households we estimate the average causal effect of enrollment on three-month out-of-pocket health spending. One concern is that randomization happened at the community level not the household level so within treated communities enrollment was voluntary meaning enrolled and non-enrolled households may differ in unobserved ways our model cannot fully account for. We model three-month out-of-pocket spending as a linear function of treatment status with Not enrolled as the reference category.
+Out-of-pocket health spending is a major burden for uninsured households in developing countries and public health insurance programs aim to reduce that burden. Using data from King et al.'s 2009 randomized evaluation of Mexico's Seguro Popular program with 27,569 households we estimate the average causal effect of enrollment on three-month out-of-pocket health spending. One concern is that randomization happened at the community level not the household level so within treated communities enrollment was voluntary meaning enrolled and non-enrolled households may differ in unobserved ways our model cannot fully account for. We model three-month out-of-pocket spending as a linear function of treatment status with Not enrolled as the reference category. We estimate that enrollment reduced three-month out-of-pocket spending by about 63 pesos on average with a 95% confidence interval of roughly -105 to -22 pesos which is a small but statistically detectable reduction.
